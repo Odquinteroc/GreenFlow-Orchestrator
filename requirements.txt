@@ -1,0 +1,16 @@
+# Core logic and APIs
+requests
+python-dotenv
+
+# ML and Forecasting
+torch
+statsmodels
+scikit-learn
+pandas
+
+# Emissions Tracking
+codecarbon
+mlflow
+
+# Testing
+pytest

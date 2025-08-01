@@ -1,0 +1,19 @@
+[cite_start]name: CI [cite: 214]
+[cite_start]on: [push, pull_request] [cite: 215]
+
+jobs:
+  [cite_start]test: [cite: 217]
+    [cite_start]runs-on: ubuntu-latest [cite: 218]
+    steps:
+      - [cite_start]uses: actions/checkout@v2 [cite: 220]
+      
+      - [cite_start]name: Set up Python [cite: 221]
+        [cite_start]uses: actions/setup-python@v3 [cite: 222]
+        with:
+          [cite_start]python-version: '3.8' [cite: 223]
+
+      - name: Install dependencies
+        [cite_start]run: pip install -r requirements.txt [cite: 224]
+
+      - name: Run tests with pytest
+        [cite_start]run: pytest --maxfail=1 --disable-warnings -q [cite: 225]

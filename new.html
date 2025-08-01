@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en"
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GreenFlow AI Orchestrator Demo</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* Custom styles to complement Tailwind */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            height: 280px; /* Adjusted height */
+            width: 100%;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px; /* Taller on larger screens */
+            }
+        }
+        .fade-in {
+            animation: fadeIn 1s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="flex flex-col md:flex-row min-h-screen">
+        <!-- Sidebar -->
+        <aside class="w-full md:w-72 bg-white p-6 shadow-lg flex flex-col">
+            <div class="flex items-center mb-8">
+                <svg class="w-8 h-8 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.657 7.343A8 8 0 0117.657 18.657z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.879 16.121A3 3 0 1014.12 11.88l-4.242 4.242z"></path></svg>
+                <h1 class="text-2xl font-bold text-gray-800">GreenFlow AI Orchestrator Demo</h1>
+            </div>
+            <nav class="space-y-2 mb-8">
+                <a href="#" class="flex items-center px-4 py-2 text-white bg-green-600 rounded-lg shadow">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
+                    Dashboard
+                </a>
+                <a href="#" class="flex items-center px-4 py-2 text-gray-600 hover:bg-gray-200 rounded-lg">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h4a2 2 0 002-2V7a2 2 0 00-2-2h-4a2 2 0 00-2 2z"></path></svg>
+                    Reports
+                </a>
+                <a href="#" class="flex items-center px-4 py-2 text-gray-600 hover:bg-gray-200 rounded-lg">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    Settings
+                </a>
+            </nav>
+            
+            <!-- Analysis Control -->
+            <div class="p-4 bg-green-50 border border-green-200 rounded-lg">
+                <h3 class="font-semibold text-green-800">Analysis Control</h3>
+                <p class="text-sm text-green-700 mt-1 mb-4">Run the predictive model on the loaded dataset.</p>
+                
+                <label for="regionSelect" class="block text-sm font-medium text-gray-700 mb-1">Compute Region</label>
+                <select id="regionSelect" class="w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-green-500 focus:border-green-500">
+                    <option value="us-east-2">US East (Ohio)</option>
+                    <option value="ca-central-1">Canada (Central)</option>
+                    <option value="eu-north-1">Europe (Stockholm)</option>
+                    <option value="ap-south-1">Asia Pacific (Mumbai)</option>
+                </select>
+                <div class="text-xs text-gray-500 mt-1">Carbon Intensity: <span id="intensityDisplay" class="font-bold">567 gCO₂/kWh</span></div>
+
+                <div class="mt-4 space-y-2">
+                    <button id="runAnalysisBtn" class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition duration-300 shadow">
+                        Run Manual Analysis
+                    </button>
+                    <button id="smartDispatchBtn" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition duration-300 shadow">
+                        Smart Dispatch (Lowest CO₂)
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6 md:p-10">
+            <header class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-900">Sustainable Impact Dashboard</h2>
+                <p class="text-gray-600 mt-1">Combining Environmental Risk Analysis with Carbon-Aware Computing</p>
+            </header>
+
+            <!-- Analysis Results Section -->
+            <div id="resultsSection" class="hidden fade-in">
+                <!-- Key Metrics -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Environmental Metrics -->
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h4 class="text-gray-500 font-medium">Predicted Risk Score</h4>
+                        <p id="riskScore" class="text-3xl font-bold text-red-600 mt-2">0.0</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h4 class="text-gray-500 font-medium">Current Forest Cover</h4>
+                        <p id="currentCover" class="text-3xl font-bold text-green-600 mt-2">0%</p>
+                    </div>
+                    <!-- Computational Metrics -->
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h4 class="text-gray-500 font-medium">Energy Consumed</h4>
+                        <p id="energyConsumed" class="text-3xl font-bold text-purple-600 mt-2">0 kWh</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h4 class="text-gray-500 font-medium">CO₂ Emissions</h4>
+                        <p id="co2Emissions" class="text-3xl font-bold text-indigo-600 mt-2">0 g</p>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow lg:col-span-2">
+                        <h3 class="font-semibold mb-4">Forest Cover Trend vs. CO₂ Emissions by Region</h3>
+                        <div class="chart-container">
+                            <canvas id="combinedChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow">
+                        <h3 class="font-semibold mb-4">Contributing Risk Factors</h3>
+                         <div class="chart-container">
+                            <canvas id="riskFactorsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Initial State Message -->
+            <div id="initialState" class="flex items-center justify-center h-full bg-white rounded-lg shadow p-10">
+                <div class="text-center">
+                    <svg class="w-16 h-16 mx-auto text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    <h3 class="mt-4 text-xl font-semibold text-gray-700">Ready for Analysis</h3>
+                    <p class="mt-1 text-gray-500">Select a compute region and click "Run Analysis" or use "Smart Dispatch" to begin.</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // --- SIMULATED DATA & APIs ---
+
+        // 1. Environmental Dataset (as before)
+        const environmentalData = {
+            region: "Amazon Basin Quadrant 4",
+            time_series: [
+                { year: 2015, forest_cover_percent: 85.2, avg_temp_celsius: 25.1, human_activity_index: 2.1 },
+                { year: 2018, forest_cover_percent: 83.8, avg_temp_celsius: 25.8, human_activity_index: 2.8 },
+                { year: 2021, forest_cover_percent: 81.9, avg_temp_celsius: 26.4, human_activity_index: 3.8 },
+                { year: 2024, forest_cover_percent: 79.5, avg_temp_celsius: 27.2, human_activity_index: 5.0 },
+                { year: 2025, forest_cover_percent: 78.8, avg_temp_celsius: 27.5, human_activity_index: 5.3 }
+            ]
+        };
+
+        // 2. Simulated ElectricityMap API Data (from GreenFlow report)
+        const carbonIntensityData = {
+            'us-east-2': { name: 'US East (Ohio)', intensity: 567 },
+            'ca-central-1': { name: 'Canada (Central)', intensity: 30 },
+            'eu-north-1': { name: 'Europe (Stockholm)', intensity: 25 },
+            'ap-south-1': { name: 'Asia Pacific (Mumbai)', intensity: 700 }
+        };
+        
+        // 3. Simulated Energy Consumption for this specific analysis (CodeCarbon simulation)
+        const ANALYSIS_ENERGY_KWH = 0.05; // A constant representing the energy cost of this job
+
+        // --- PREDICTIVE MODELS ---
+
+        // 1. Environmental Risk Model (as before)
+        function predictDeforestationRisk(latestData) {
+            const coverWeight = 1.5, tempWeight = 2.0, activityWeight = 2.5;
+            const normalizedCover = 100 - latestData.forest_cover_percent;
+            const normalizedTemp = Math.max(0, latestData.avg_temp_celsius - 25);
+            const normalizedActivity = latestData.human_activity_index;
+            const coverScore = normalizedCover * coverWeight;
+            const tempScore = normalizedTemp * tempWeight;
+            const activityScore = normalizedActivity * activityWeight;
+            const totalRisk = coverScore + tempScore + activityScore;
+            return {
+                riskScore: totalRisk.toFixed(1),
+                factors: { 'Forest Cover Loss': coverScore, 'Temp Anomaly': tempScore, 'Human Activity': activityScore }
+            };
+        }
+
+        // 2. Computational Footprint Model (New)
+        function calculateComputationalFootprint(region) {
+            const intensity = carbonIntensityData[region].intensity;
+            const emissions = ANALYSIS_ENERGY_KWH * intensity;
+            return {
+                energy: ANALYSIS_ENERGY_KWH,
+                emissions: emissions.toFixed(2)
+            };
+        }
+
+        // --- UI & CHARTING LOGIC ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const regionSelect = document.getElementById('regionSelect');
+            const intensityDisplay = document.getElementById('intensityDisplay');
+            const runAnalysisBtn = document.getElementById('runAnalysisBtn');
+            const smartDispatchBtn = document.getElementById('smartDispatchBtn');
+            const initialStateDiv = document.getElementById('initialState');
+            const resultsSectionDiv = document.getElementById('resultsSection');
+            
+            let combinedChartInstance = null;
+            let riskFactorsChartInstance = null;
+
+            // Update intensity display when region changes
+            regionSelect.addEventListener('change', () => {
+                const selectedRegion = regionSelect.value;
+                intensityDisplay.textContent = `${carbonIntensityData[selectedRegion].intensity} gCO₂/kWh`;
+            });
+
+            // Event Listeners for buttons
+            runAnalysisBtn.addEventListener('click', () => {
+                const selectedRegion = regionSelect.value;
+                runFullAnalysis(selectedRegion);
+            });
+
+            smartDispatchBtn.addEventListener('click', () => {
+                // Find the region with the lowest carbon intensity
+                const bestRegion = Object.keys(carbonIntensityData).reduce((a, b) => 
+                    carbonIntensityData[a].intensity < carbonIntensityData[b].intensity ? a : b
+                );
+                regionSelect.value = bestRegion;
+                // Trigger change event to update display
+                regionSelect.dispatchEvent(new Event('change')); 
+                runFullAnalysis(bestRegion);
+            });
+
+            function runFullAnalysis(region) {
+                // 1. Show loading state
+                const buttons = [runAnalysisBtn, smartDispatchBtn];
+                buttons.forEach(btn => {
+                    btn.textContent = 'Processing...';
+                    btn.disabled = true;
+                });
+
+                // 2. Simulate async processing
+                setTimeout(() => {
+                    // 3. Get latest environmental data
+                    const latestData = environmentalData.time_series[environmentalData.time_series.length - 1];
+                    
+                    // 4. Run both predictive models
+                    const environmentalPrediction = predictDeforestationRisk(latestData);
+                    const computationalFootprint = calculateComputationalFootprint(region);
+
+                    // 5. Update UI metrics
+                    document.getElementById('riskScore').textContent = environmentalPrediction.riskScore;
+                    document.getElementById('currentCover').textContent = `${latestData.forest_cover_percent}%`;
+                    document.getElementById('energyConsumed').textContent = `${computationalFootprint.energy} kWh`;
+                    document.getElementById('co2Emissions').textContent = `${computationalFootprint.emissions} g`;
+
+                    // 6. Show results
+                    initialStateDiv.classList.add('hidden');
+                    resultsSectionDiv.classList.remove('hidden');
+
+                    // 7. Render charts
+                    renderCharts(environmentalPrediction.factors);
+                    
+                    // 8. Reset buttons
+                    runAnalysisBtn.textContent = 'Run Manual Analysis';
+                    smartDispatchBtn.textContent = 'Smart Dispatch (Lowest CO₂)';
+                    buttons.forEach(btn => btn.disabled = false);
+
+                }, 1000);
+            }
+
+            function renderCharts(riskFactors) {
+                // --- Combined Forest Trend & CO2 Emissions Chart ---
+                const combinedCtx = document.getElementById('combinedChart').getContext('2d');
+                if (combinedChartInstance) {
+                    combinedChartInstance.destroy();
+                }
+                
+                // Calculate emissions for all regions for the bar chart part
+                const emissionsByRegion = Object.keys(carbonIntensityData).map(region => ({
+                    region: carbonIntensityData[region].name,
+                    emissions: (ANALYSIS_ENERGY_KWH * carbonIntensityData[region].intensity).toFixed(2)
+                }));
+
+                combinedChartInstance = new Chart(combinedCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: environmentalData.time_series.map(d => d.year),
+                        datasets: [
+                            {
+                                type: 'line',
+                                label: 'Forest Cover (%)',
+                                data: environmentalData.time_series.map(d => d.forest_cover_percent),
+                                borderColor: 'rgb(22, 163, 74)',
+                                backgroundColor: 'rgba(22, 163, 74, 0.1)',
+                                yAxisID: 'yForest',
+                                tension: 0.4,
+                                fill: true,
+                            },
+                            {
+                                type: 'bar',
+                                label: 'CO₂ Emissions (g) by Region',
+                                data: emissionsByRegion.map(d => d.emissions),
+                                backgroundColor: 'rgba(79, 70, 229, 0.6)',
+                                yAxisID: 'yCO2',
+                                labels: emissionsByRegion.map(d => d.region) // For tooltips
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            yForest: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                title: { display: true, text: 'Forest Cover (%)' },
+                                suggestedMin: 75,
+                                suggestedMax: 90
+                            },
+                            yCO2: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                title: { display: true, text: 'CO₂ Emissions (g)' },
+                                grid: { drawOnChartArea: false }
+                            }
+                        },
+                        plugins: {
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        if (context.dataset.type === 'bar') {
+                                            return `${context.dataset.labels[context.dataIndex]}: ${context.raw}g CO₂`;
+                                        }
+                                        return `${context.dataset.label}: ${context.raw}%`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // --- Risk Factors Chart (Doughnut) ---
+                const riskCtx = document.getElementById('riskFactorsChart').getContext('2d');
+                if (riskFactorsChartInstance) {
+                    riskFactorsChartInstance.destroy();
+                }
+                riskFactorsChartInstance = new Chart(riskCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: Object.keys(riskFactors),
+                        datasets: [{
+                            label: 'Risk Contribution',
+                            data: Object.values(riskFactors),
+                            backgroundColor: ['rgb(34, 197, 94)', 'rgb(249, 115, 22)', 'rgb(239, 68, 68)'],
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+            
+            // Initialize display on load
+            regionSelect.dispatchEvent(new Event('change'));
+        });
+    </script>
+</body>
+</html>
